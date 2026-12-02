@@ -68,7 +68,9 @@ def _frames(rop):
     return out
 
 
-def _make_png(hoiiotool, exr, colorconfig):
+def _make_png(hoiiotool, exr, colorconfig, display=None, view=None):
+    display = display or OIIO_DISPLAY
+    view = view or OIIO_VIEW
     png = os.path.splitext(exr)[0] + ".png"
     try:
         if os.path.exists(png):
@@ -78,7 +80,7 @@ def _make_png(hoiiotool, exr, colorconfig):
     cmd = [hoiiotool, exr]
     if colorconfig:
         cmd += ["--colorconfig", colorconfig]
-    cmd += ["--iscolorspace", OIIO_INPUT, "--ociodisplay", OIIO_DISPLAY, OIIO_VIEW,
+    cmd += ["--iscolorspace", OIIO_INPUT, "--ociodisplay", display, view,
             "-d", "uint16", "-o", png]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if not os.path.exists(png):

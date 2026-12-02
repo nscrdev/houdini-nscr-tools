@@ -4,6 +4,7 @@
 # nscr_husk_post_convert.py (paths from stage RenderProducts).
 node = kwargs["node"]
 if not node.evalParm("husk_postrender"):
-    node.parm("husk_tpostrender").set(1)
-    node.parm("husk_postrender").set(
-        "Z:/Houdini/packages/houdini-nscr-tools/scripts/python/nscr_husk_post_convert.py")
+    # Adds the Post Convert folder (PNG Display / PNG View menus from $OCIO)
+    # and points Post-Render Script at nscr_husk_post_convert.py with them.
+    import nscr_ocio_parms
+    nscr_ocio_parms.add(node)

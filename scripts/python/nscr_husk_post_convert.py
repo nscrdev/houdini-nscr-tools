@@ -37,6 +37,30 @@ def _exr_paths(stage):
     return paths
 
 
+BONDLAB_OCIO = "S:/Library/Deployment/ocio/BondLab/bondlab.ocioz"
+
+
+def _args():
+    """Optional args after the script path in the Post-Render Script parm:
+    --display "<display>" --view "<view>" [--config <path>]. With a view
+    given, the config is --config, else $OCIO, else the BondLab config, so
+    the BondLab looks (REVEAL, AgfaColor, ...) resolve. With no args the
+    old fixed ACES 2.0 studio-config look is kept."""
+    out = {}
+    argv = list(sys.argv[1:])
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a.startswith("--") and "=" in a:
+            k, v = a[2:].split("=", 1)
+            out[k] = v
+        elif a.startswith("--") and i + 1 < len(argv):
+            out[a[2:]] = argv[i + 1]
+            i += 1
+        i += 1
+    return out
+
+
 def main():
     import nscr_post_convert as pc
     hfs = os.environ.get("HFS") or os.path.join(os.path.dirname(sys.executable), "..")
@@ -45,13 +69,20 @@ def main():
     if not exrs:
         print("[post_convert/husk] no rendered EXRs found on stage; nothing to convert")
         return
+    args = _args()
+    display = args.get("display") or pc.OIIO_DISPLAY
+    view = args.get("view") or pc.OIIO_VIEW
+    if args.get("view"):
+        config = args.get("config") or os.environ.get("OCIO") or BONDLAB_OCIO
+    else:
+        config = pc.DEFAULT_COLORCONFIG
     pngs = []
     for exr in exrs:
-        png = pc._make_png(hoiiotool, exr, pc.DEFAULT_COLORCONFIG)
+        png = pc._make_png(hoiiotool, exr, config, display, view)
         if png:
             pngs.append(png)
-    print("[post_convert/husk] %d/%d PNGs written (%s)"
-          % (len(pngs), len(exrs), pc.OIIO_VIEW))
+    print("[post_convert/husk] %d/%d PNGs written (%s / %s, %s)"
+          % (len(pngs), len(exrs), display, view, config))
     if len(pngs) > 1:
         mp4 = pc._make_mp4(pngs, stage.GetTimeCodesPerSecond() or 24.0)
         if mp4:
