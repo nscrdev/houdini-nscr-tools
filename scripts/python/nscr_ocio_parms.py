@@ -4,17 +4,27 @@ add(node) puts a "Post Convert" folder on a USD Render ROP with a Display
 and a View menu read live from $OCIO (the BondLab config), and points the
 Husk Post-Render Script parm at nscr_husk_post_convert.py with those two
 values as arguments. Re-running add() on a node that has the parms only
-re-points the script parm.
+re-points the script parm. Nothing is set when the script cannot be found.
 """
 import os
 
 import hou
 
-SCRIPT = "Z:/Houdini/packages/houdini-nscr-tools/scripts/python/nscr_husk_post_convert.py"
+_REL = "scripts/python/nscr_husk_post_convert.py"
 BONDLAB_OCIO = "S:/Library/Deployment/ocio/BondLab/bondlab.ocioz"
 DEFAULT_DISPLAY = "sRGB - Display"
 DEFAULT_VIEW = "ACES 2.0 - SDR 100 nits (Rec.709)"
 FOLDER = "nscr_postconvert_folder"
+
+
+def post_render_script():
+    """$NSCR_TOOLS/... when the package sets it (portable .hip files),
+    else the file found on HOUDINI_PATH, else None."""
+    root = os.environ.get("NSCR_TOOLS")
+    if root and os.path.isfile(os.path.join(root, _REL)):
+        return "$NSCR_TOOLS/" + _REL
+    found = hou.findFile(_REL) if hasattr(hou, "findFile") else None
+    return found.replace("\\", "/") if found else None
 
 
 def _config():
@@ -51,7 +61,10 @@ def _menu_parm(name, label, func, default):
         menu_type=hou.menuType.Normal)
 
 
-def add(node):
+def add(node, script=None):
+    script = script or post_render_script()
+    if not script:
+        return
     if node.parm("nscr_ocio_view") is None:
         ptg = node.parmTemplateGroup()
         folder = hou.FolderParmTemplate(FOLDER, "Post Convert")
@@ -61,4 +74,4 @@ def add(node):
         node.setParmTemplateGroup(ptg)
     node.parm("husk_tpostrender").set(1)
     node.parm("husk_postrender").set(
-        '%s --display "`chs("nscr_ocio_display")`" --view "`chs("nscr_ocio_view")`"' % SCRIPT)
+        '%s --display "`chs("nscr_ocio_display")`" --view "`chs("nscr_ocio_view")`"' % script)
