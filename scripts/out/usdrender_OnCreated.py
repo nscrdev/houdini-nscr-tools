@@ -19,5 +19,7 @@ node = kwargs["node"]
 if not node.evalParm("husk_postrender"):
     script = _post_render_script()
     if script:
-        node.parm("husk_tpostrender").set(1)
-        node.parm("husk_postrender").set(script)
+        # Post Convert folder (PNG Display / PNG View menus from $OCIO); the
+        # Post-Render Script parm gets the path plus --display/--view args.
+        import nscr_ocio_parms
+        nscr_ocio_parms.add(node, script)
