@@ -10,6 +10,7 @@ A personal, ongoing collection of Houdini scripts, digital assets (HDAs), and to
   - `ns_mesh_to_svg.hda` — **NS Mesh to SVG** (SOP): mesh → interactive vector SVG / rasterised PNG
   - `nscr_camera_rig.hda` — **NSCR Camera Rig** (LOP): crane, dolly, pan and tilt head, lens, focus and shake for one camera
   - `nscr_camera_focus.hda` — **NSCR Camera Focus** (LOP): keeps a camera's focus distance locked on a target
+  - `nscr_camera_blend.hda` — **NSCR Camera Blend** (LOP): one new camera that moves between any number of input cameras
   - `nscr_camera_setup.hda` — **NSCR Camera Setup**: a recipe that drops a Camera LOP with a Camera Rig wired after it
 - `presets/` — Houdini parameter presets
 - `toolbar/` — custom shelf tools
@@ -172,7 +173,7 @@ hover-opacity CSS block, grouped `<g>`/`<path>` elements, and per-polygon fill.
 
 ### NSCR Camera Setup
 
-Three pieces for working with cameras in Solaris. All of them appear in the Tab
+Four pieces for working with cameras in Solaris. All of them appear in the Tab
 menu under **NSCR**.
 
 **NSCR Camera Setup** is the quick start. It is a tool recipe that puts down a
@@ -204,6 +205,20 @@ node and press Enter in the viewport to move the target.
 
 Karma only shows depth of field when the F-Stop is above 0. Both nodes have an
 **Override F-Stop** toggle to set it on the node instead of on the camera.
+
+**NSCR Camera Blend** (`nscr::camera_blend::1.0`) makes one new camera that moves
+between all the cameras on its input. Merge any number of cameras and wire the
+merge into it. Your own cameras do not change.
+
+| Control | What it does |
+|---------|--------------|
+| **Blend** | 1 is the first camera, 2 is the second, 1.5 is halfway. Key it to animate the move |
+| **Path** | **Arc Around Center** goes around a point, so the camera does not cut through the subject. **Straight Line** goes directly |
+| **Motion** | Even, ease at each camera, or a smooth curve through three or more cameras |
+| **Cameras From** | All cameras on the input in scene order, or your own list and order |
+| **Output Camera** | The path of the new camera. Look through it and render with it |
+
+The lens, focus distance, F-Stop, exposure, clipping range and shutter blend too.
 
 ## Installation
 
